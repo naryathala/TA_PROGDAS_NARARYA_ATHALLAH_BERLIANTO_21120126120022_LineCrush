@@ -27,6 +27,7 @@ WARNA_GARIS = (50, 50, 75)
 
 grid = [[0 for _ in range(KOLOM)] for _ in range(BARIS)]
 
+# warna balok 
 DAFTAR_WARNA = [
     (0, 220, 255),   # cyan
     (255, 210, 50),  # kuning
@@ -34,12 +35,12 @@ DAFTAR_WARNA = [
     (255, 130, 60),  # oranye
 ]
 
-# Bentuk balok disimpan sebagai list koordinat (relatif terhadap posisi balok)
+# bentuk balok 
 BENTUK_BLOK = [
     [(0, 0), (1, 0), (0, 1), (1, 1)],          # O (kotak)
     [(-1, 0), (0, 0), (1, 0), (2, 0)],         # I (garis)
-    [(0, 0), (-1, 0), (1, 0), (0, 1)],         # T
-    [(-1, 0), (0, 0), (1, 0), (1, 1)],         # L
+    [(0, 0), (-1, 0), (1, 0), (0, 1)],         
+    [(-1, 0), (0, 0), (1, 0), (1, 1)],         
 ]
 
 balok_aktif = random.choice(BENTUK_BLOK)
