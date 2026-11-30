@@ -1,6 +1,7 @@
 import pygame
 import random
 import sys
+from collections import deque
 
 pygame.init()
 
@@ -27,7 +28,7 @@ WARNA_GARIS = (50, 50, 75)
 
 grid = [[0 for _ in range(KOLOM)] for _ in range(BARIS)]
 
-# warna balok 
+# warna balok
 DAFTAR_WARNA = [
     (0, 220, 255),   # cyan
     (255, 210, 50),  # kuning
@@ -35,16 +36,34 @@ DAFTAR_WARNA = [
     (255, 130, 60),  # oranye
 ]
 
-# bentuk balok 
+# bentuk balok (nama, koordinat relatif)
 BENTUK_BLOK = [
-    [(0, 0), (1, 0), (0, 1), (1, 1)],          # O (kotak)
-    [(-1, 0), (0, 0), (1, 0), (2, 0)],         # I (garis)
-    [(0, 0), (-1, 0), (1, 0), (0, 1)],         
-    [(-1, 0), (0, 0), (1, 0), (1, 1)],         
+    ("O", [(0, 0), (1, 0), (0, 1), (1, 1)]),
+    ("I", [(-1, 0), (0, 0), (1, 0), (2, 0)]),
+    ("T", [(0, 0), (-1, 0), (1, 0), (0, 1)]),
+    ("L", [(-1, 0), (0, 0), (1, 0), (1, 1)]),
 ]
 
-balok_aktif = random.choice(BENTUK_BLOK)
-warna_aktif = random.choice(DAFTAR_WARNA)
+
+def buat_balok_acak():
+    nama, bentuk = random.choice(BENTUK_BLOK)
+    warna = random.choice(DAFTAR_WARNA)
+    return nama, bentuk, warna
+
+
+# Modul 7: Struktur Data Queue (FIFO) untuk antrean 3 balok berikutnya
+antrean_balok = deque()
+for _ in range(3):
+    antrean_balok.append(buat_balok_acak())  # enqueue
+
+
+def ambil_balok_berikutnya():
+    balok_keluar = antrean_balok.popleft()      # dequeue (ambil paling depan)
+    antrean_balok.append(buat_balok_acak())     # enqueue (tambah ke paling belakang)
+    return balok_keluar
+
+
+nama_aktif, balok_aktif, warna_aktif = ambil_balok_berikutnya()
 posisi_balok = [4, 0]  # [kolom_x, baris_y] -> mulai di tengah atas
 
 
@@ -114,9 +133,14 @@ def gambar_game_over():
     layar.blit(teks, rect)
 
 
-def gambar_skor():
-    teks = font_skor.render(f"Skor: {skor}", True, (230, 235, 255))
-    layar.blit(teks, (10, 10))
+def gambar_info():
+    teks_skor = font_skor.render(f"Skor: {skor}", True, (230, 235, 255))
+    layar.blit(teks_skor, (10, 10))
+
+    # Peek elemen paling depan pada queue (antrean_balok[0])
+    nama_next, _, warna_next = antrean_balok[0]
+    teks_next = font_skor.render(f"Next: {nama_next}", True, warna_next)
+    layar.blit(teks_next, (LEBAR - teks_next.get_width() - 10, 10))
 
 
 while True:
@@ -150,15 +174,14 @@ while True:
                 baris_hapus = hapus_baris_penuh()
                 if baris_hapus > 0:
                     skor += baris_hapus * 100
-                balok_aktif = random.choice(BENTUK_BLOK)
-                warna_aktif = random.choice(DAFTAR_WARNA)
+                nama_aktif, balok_aktif, warna_aktif = ambil_balok_berikutnya()
                 posisi_balok = [4, 0]
                 if not posisi_valid(balok_aktif, posisi_balok):
                     game_over = True
 
     layar.fill(WARNA_LATAR)
     gambar_grid()
-    gambar_skor()
+    gambar_info()
     if not game_over:
         gambar_balok()
     else:
