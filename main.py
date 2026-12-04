@@ -20,6 +20,7 @@ game_over = False
 skor = 0
 font_game_over = pygame.font.SysFont(None, 40)
 font_skor = pygame.font.SysFont(None, 28)
+font_restart = pygame.font.SysFont(None, 24)
 
 UKURAN_KOTAK = 30
 KOLOM = LEBAR // UKURAN_KOTAK    # 10
@@ -126,11 +127,33 @@ def hapus_baris_penuh():
     grid = grid_baru
     return baris_terhapus
 
+# fungsi untuk me reset tampilan jendela waktu tombol spasi di pencet
+def reset_game():
+    global grid, skor, waktu_jatuh, game_over
+    global nama_aktif, balok_aktif, warna_aktif, posisi_balok, antrean_balok
+
+    grid = [[0 for _ in range(KOLOM)] for _ in range(BARIS)]
+    skor = 0
+    waktu_jatuh = 0
+    game_over = False
+
+    antrean_balok = deque()
+    for _ in range(3):
+        antrean_balok.append(buat_balok_acak())
+
+    nama_aktif, balok_aktif, warna_aktif = ambil_balok_berikutnya()
+    posisi_balok = [4, 0]
+
 
 def gambar_game_over():
-    teks = font_game_over.render("GAME OVER", True, (255, 80, 100))
-    rect = teks.get_rect(center=(LEBAR // 2, TINGGI // 2))
+    teks = font_game_over.render("GAME OVER!!!", True, (255, 80, 100))
+    rect = teks.get_rect(center=(LEBAR // 2, TINGGI // 2 - 15))
     layar.blit(teks, rect)
+
+# ini buat menampilkan tulisan "Tekan Tombol Spasi untuk Restart" waktu game over
+    teks_restart = font_restart.render("Tekan Tombol Spasi untuk Restart", True, (130, 200, 255))
+    rect_restart = teks_restart.get_rect(center=(LEBAR // 2, TINGGI // 2 + 22))
+    layar.blit(teks_restart, rect_restart)
 
 
 def gambar_info():
@@ -161,6 +184,14 @@ while True:
                 balok_putar = [(-dy, dx) for dx, dy in balok_aktif]
                 if posisi_valid(balok_putar, posisi_balok):
                     balok_aktif = balok_putar
+            elif event.key == pygame.K_DOWN:
+                pos_turun = [posisi_balok[0], posisi_balok[1] + 1]
+                if posisi_valid(balok_aktif, pos_turun):
+                    posisi_balok = pos_turun
+                    waktu_jatuh = 0
+        elif game_over and event.type == pygame.KEYDOWN:
+            if event.key == pygame.K_SPACE:
+                reset_game()
 
     if not game_over:
         waktu_jatuh += clock.get_time()
